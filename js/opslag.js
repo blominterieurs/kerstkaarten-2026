@@ -36,8 +36,12 @@
   async function laad() {
     const { data, error } = await sb.rpc('kerstkaarten_2026_lees');
     if (error) { const f = norm(error); luisteraars.forEach(l => l.fout && l.fout(f)); throw f; }
-    stand = data || {};
-    luisteraars.forEach(l => l.cb(momentopname(l.soort)));
+    const oud = stand || {}, nieuw = data || {};
+    // alleen doorgeven wat echt veranderd is: anders bouwt de pagina elke 20 seconden alles opnieuw op
+    // en klappen geopende onderdelen en kaartweergaven vanzelf dicht
+    const veranderd = SOORTEN.filter(s => !stand || JSON.stringify(oud[s] || {}) !== JSON.stringify(nieuw[s] || {}));
+    stand = nieuw;
+    luisteraars.forEach(l => { if (veranderd.includes(l.soort)) l.cb(momentopname(l.soort)); });
   }
   async function zet(pad, data, samenvoegen) {
     const [soort, id] = String(pad).split('/');
@@ -94,7 +98,7 @@
     $('login').hidden = false;
     document.body.classList.remove('dicht');
     const s = document.createElement('script');   // de pagina zelf start pas nu, met de gegevens
-    s.src = 'js/app.js?v=20261126-1540b';   // versie in de naam: na een update laadt de browser nooit een oude app.js bij een nieuwe pagina
+    s.src = 'js/app.js?v=20261203-sm2';   // versie in de naam: na een update laadt de browser nooit een oude app.js bij een nieuwe pagina
     document.body.appendChild(s);
   }
 

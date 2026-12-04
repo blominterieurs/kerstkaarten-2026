@@ -75,10 +75,10 @@ function hwHTML(s){const L=String(s||"").split("\n");if(L.length<4)return esc(s)
 function card(c){const i=CARDS.indexOf(c),s=c.adv==="stuur";const cp=c.cp&&!/^Team /.test(c.cp)?c.cp:"";const col=LC[c.seg]||"";
  const UXL=[["org","Waarom deze organisatie"],["cp","Waarom deze contactpersoon"],["meer","Meer kaarten in deze organisatie?"],["gift","Geschenk in deze organisatie?"],["tekst","Waarom deze tekst"]];const ux=s&&c.ux?`<dl class="ux">${UXL.filter(([k])=>c.ux[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(c.ux[k])}</dd>`).join("")}</dl>`:"";const bg=[...c.pts.map(p=>`<li>${esc(p)}</li>`),...c.flags.map(f=>`<li class="f">Let op: ${esc(f)}</li>`)];
  const man=f=>c._e&&c._e.cur&&f in c._e.cur;const one=!s?["niet","Waarom geen kaart",man("adv")?"Handmatig op niet versturen gezet (zie wijzigingen).":c.nw]:c.gift?[c.gift,c.gift==="taart"?"Waarom kaart + taart":"Waarom kaart + wijn",man("gift")||!c.giftwhy?"Handmatig toegekend (zie wijzigingen).":c.giftwhy]:["kaart","Waarom een kaart",man("adv")?"Handmatig op versturen gezet (zie wijzigingen).":(c.kw||(c._new?"Handmatig toegevoegd.":""))];
- return `<article class="card${s?"":" niet"}"${col?` style="--c:${col}"`:""}>
+ return `<article class="card${s?"":" niet"}" data-id="${esc(c.id)}"${col?` style="--c:${col}"`:""}>
   <div class="who">
    <div class="top"><div class="t"><h2>${mk(c,"org",esc(c.org))}</h2>${c.seg?`<span class="lbl"><i></i>Blom ${esc(c.seg)}</span>`:""}</div><div class="pr">${pkg(c)}<span class="price" title="${c.adv!=="stuur"?"Geen kosten":"Excl. btw · kaart "+eur(PRIJS.kaart)+(c.gift?" + "+(c.gift==="wijn"?"wijn":"taart")+" "+eur(PRIJS[c.gift]):"")}">${eur(costOf(c))}</span></div></div>
-   <div class="metar"><div class="meta"><span>${s?"Kaart komt van":"Afzender (als je toch stuurt)"} <b>${esc(c.am||"Onbekend")}</b></span><span>Eerder een kaart: <b>${hist(c)}</b></span><span>Taal kaart: <b>${esc(taalOf(c))}</b></span><span>Land bestemming: <b>${mk(c,"land",esc(landOf(c)))}</b></span></div>${CANEDIT?`<button class="edbtn" type="button" data-ed="${i}">${IB.pen}Pas kaart aan</button>`:""}</div>
+   <div class="metar"><div class="meta"><span>${s?"Kaart komt van":"Afzender (als je toch stuurt)"} <b>${mk(c,"am",esc(c.am||"Onbekend"))}</b></span><span>Eerder een kaart: <b>${hist(c)}</b></span><span>Taal kaart: <b>${esc(taalOf(c))}</b></span><span>Land bestemming: <b>${mk(c,"land",esc(landOf(c)))}</b></span></div>${CANEDIT?`<button class="edbtn" type="button" data-ed="${i}">${IB.pen}Pas kaart aan</button>`:""}</div>
    ${c._new?`<div class="chgline"><span class="chgtag">+ Toegevoegd</span> <span class="ednote" style="display:inline">door <b ${c._new.naam?"":`data-uid="${esc(c._new.by||"")}"`}>${esc(c._new.naam||"iemand")}</b> op ${fdt(c._new.at)}</span></div>`:""}
    ${c._e&&c._e.hist&&c._e.hist.length?`<div class="chgline"><span class="chgtag">${IB.pen}${c._e.cur&&Object.keys(c._e.cur).length?"Aangepast":"Teruggezet naar origineel"}</span> <span class="ednote" style="display:inline">laatst door <b ${last(c).naam?"":`data-uid="${esc(last(c).by||"")}"`}>${esc(last(c).naam||"iemand")}</b> op ${fdt(last(c).at)}</span></div>`:""}
    <div class="addr" title="Zo komt het adres op de envelop"><div>${mk(c,"org",esc(c.org))}</div>${cp?`<div>${tavp(c)}${mk(c,"cp",esc(envNaam(c,cp)))}</div>`:""}<div>${mk(c,"adr",esc(c.adr))}</div><div>${mk(c,"pc",esc(pcf(c)))}&nbsp;&nbsp;${mk(c,"plaats",esc((c.plaats||"").toUpperCase()))}</div>${c.land&&c.land!=="Nederland"?`<div>${mk(c,"land",esc(c.land.toUpperCase()))}</div>`:""}</div>${c.fn&&cp?`<div class="fnl">Functie contactpersoon: ${mk(c,"fn",esc(c.fn))}</div>`:""}
@@ -105,8 +105,11 @@ function render(){panel();const L=sel();budget(L);
   const af=F.am.size===AMS.length?"alle afzenders":F.am.size?[...F.am].join(", "):"geen afzender";
   const sub=(k,w)=>F[k].size>=SEEN[k].size?"":F[k].size?" · "+w+" "+[...F[k]].join(", "):" · geen "+w;
   $("now").innerHTML=`Je ziet nu <b>${L.length} relatie${L.length===1?"":"s"}</b> · ${pk} · ${lb} · ${af}${sub("taal","taal")}${sub("land","land")}`;
-  $("list").innerHTML=L.length?L.slice(0,show).map(card).join(""):`<p class="empty">Geen relaties in deze selectie.</p>`;
-  const m=$("more");m.hidden=L.length<=show;m.textContent=`Toon meer (${L.length-show} over)`;fitAll();fillNames()}
+  const ST=bewaarStand();$("list").innerHTML=L.length?L.slice(0,show).map(card).join(""):`<p class="empty">Geen relaties in deze selectie.</p>`;
+  const m=$("more");m.hidden=L.length<=show;m.textContent=`Toon meer (${L.length-show} over)`;fitAll();fillNames();zetStandTerug(ST)}
+// stand van de kaarten (open onderdelen, weergave, volledig scherm) bewaren als de lijst opnieuw wordt opgebouwd
+function bewaarStand(){const m={};document.querySelectorAll("#list article.card[data-id]").forEach(a=>{const sc=a.querySelector(".scene"),v=sc&&sc.querySelector(".vw [aria-pressed=true]");m[a.dataset.id]={d:[...a.querySelectorAll("details")].map(d=>d.open),v:v?v.dataset.v:"tekst",fs:!!(sc&&sc.classList.contains("fs"))}});return m}
+function zetStandTerug(m){document.querySelectorAll("#list article.card[data-id]").forEach(a=>{const s=m[a.dataset.id];if(!s)return;a.querySelectorAll("details").forEach((d,k)=>{if(s.d[k])d.open=true});const sc=a.querySelector(".scene");if(!sc)return;if(s.v!=="tekst"){const b=sc.querySelector(`.vw [data-v="${s.v}"]`);if(b)requestAnimationFrame(()=>requestAnimationFrame(()=>b.click()))}if(s.fs)requestAnimationFrame(()=>requestAnimationFrame(()=>toggleFs(sc)))})}
 function fit(p){p.style.fontSize="";let s=parseFloat(getComputedStyle(p).fontSize);while(s>5&&p.scrollHeight>p.clientHeight+1){s-=.25;p.style.fontSize=s+"px"}}
 function fitAll(){requestAnimationFrame(()=>{document.querySelectorAll(".hw").forEach(fit);document.querySelectorAll(".scene").forEach(sc=>{const c3=sc.querySelector(".c3");if(!sc.dataset.init||c3.classList.contains("tekst")){const first=!sc.dataset.init;sc.dataset.init="1";if(first)c3.classList.add("drag");textView(sc);if(first)requestAnimationFrame(()=>requestAnimationFrame(()=>c3.classList.remove("drag")))}})})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
@@ -149,7 +152,7 @@ $("list").addEventListener("pointercancel",()=>{if(drag){drag.c3.classList.remov
 
 /* ---- aanpassingen: gedeeld opgeslagen per kaart, met geschiedenis ---- */
 const STATIC=CARDS.map(c=>JSON.parse(JSON.stringify(c)));const BASE=STATIC.map(c=>JSON.parse(JSON.stringify(c)));let NIEUW={},MODE="edit";
-const EF=[["adv","Versturen"],["gift","Geschenk"],["cp","Contactpersoon"],["fn","Functie"],["org","Organisatie"],["adr","Adres"],["pc","Postcode"],["plaats","Plaats"],["land","Land"],["txt","Handgeschreven tekst"]];
+const EF=[["adv","Versturen"],["gift","Geschenk"],["am","Salesmanager"],["cp","Contactpersoon"],["fn","Functie"],["org","Organisatie"],["adr","Adres"],["pc","Postcode"],["plaats","Plaats"],["land","Land"],["txt","Handgeschreven tekst"]];
 const EFL=Object.fromEntries(EF);
 let EDITS={},DB=null,UQ=null,ME=null,CANEDIT=false,NAMES={},CURI=-1;
 const fv=(f,v)=>f==="adv"?(v==="niet"?"Niet versturen":"Versturen"):f==="gift"?({taart:"Taart",wijn:"Fles wijn"}[v]||"Geen"):(v||"(leeg)");
@@ -170,7 +173,10 @@ function setR(f,n,v){f.querySelectorAll(`input[name="${n}"]`).forEach(r=>r.check
 let NAAM="";function getNaam(){if(NAAM)return NAAM;try{return localStorage.getItem("kk26-naam")||""}catch(_){return ""}}
 function setNaam(n){NAAM=n;try{localStorage.setItem("kk26-naam",n)}catch(_){}}
 function openEd(i){const c=CARDS[i],b=BASE[i];CURI=i;MODE="edit";const dl=$("dlg");dl.classList.remove("add");dl.classList.toggle("cannew",!!c._new);$("eSave").textContent="Wijziging opslaan";const f=$("edf");$("dlgT").textContent="Pas kaart aan";$("dlgS").textContent=b.org+(b.cp&&!/^Team /.test(b.cp)?" · "+b.cp:"");
- setR(f,"adv",c.adv);setR(f,"gift",c.gift||"");["cp","fn","org","adr","pc","plaats","land","txt"].forEach(k=>f[k].value=c[k]||"");f.note.value="";f.naam.value=getNaam();$("eErr").textContent="";
+ setR(f,"adv",c.adv);setR(f,"gift",c.gift||"");
+ // salesmanager: alleen voor het filter Van wie?, de tekst op de kaart verandert niet
+ f.am.innerHTML=[...new Set([...AMS.filter(a=>a!=="Onbekend"),...(c.am?[c.am]:[])])].map(a=>`<option>${esc(a)}</option>`).join("")+(c.am?"":`<option value="" selected>Onbekend</option>`);
+ f.am.value=c.am||"";["cp","fn","org","adr","pc","plaats","land","txt"].forEach(k=>f[k].value=c[k]||"");f.note.value="";f.naam.value=getNaam();$("eErr").textContent="";
  f.querySelectorAll(".orig").forEach(o=>{const k=o.dataset.o;o.textContent=(c._e&&c._e.cur&&k in c._e.cur)?"Origineel: "+fv(k,b[k]).slice(0,120):""});
  syncEd();$("dlg").showModal()}
 // Natascha Waanders ondertekent namens het team, zonder eigen naam op de kaart
@@ -193,7 +199,7 @@ $("eDel").onclick=async()=>{const c=CARDS[CURI];if(!c||!c._new)return;try{const 
 $("edf").addEventListener("input",e=>{if(e.target.classList)e.target.classList.remove("bad");syncEd(e)});$("edf").addEventListener("change",syncEd);
 $("eCancel").onclick=()=>$("dlg").close();
 $("edf").addEventListener("submit",async e=>{e.preventDefault();const f=$("edf");if(f.txt.value.length>550){$("eErr").textContent="De tekst is langer dan 550 tekens.";return}
- const vals={adv:f.adv.value,gift:f.gift.value};["cp","fn","org","adr","pc","plaats","land","txt"].forEach(k=>vals[k]=f[k].value.trim());
+ const vals={adv:f.adv.value,gift:f.gift.value,am:f.am.value};["cp","fn","org","adr","pc","plaats","land","txt"].forEach(k=>vals[k]=f[k].value.trim());
  f.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
  const naam=f.naam.value.trim();const miss=[];const need=f.adv.value==="stuur"?[["org","organisatie"],["cp","contactpersoon"],["adr","straat en huisnummer"],["pc","postcode"],["plaats","plaats"],["land","land"],["txt","handgeschreven tekst"]]:[];
  need.forEach(([k,l])=>{if(!f[k].value.trim()){miss.push(l);f[k].classList.add("bad")}});
