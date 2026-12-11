@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=Indie+Flower&display=swap">
-<link rel="stylesheet" href="css/stijl.css?v=20261203-sm2">
+<link rel="stylesheet" href="css/stijl.css?v=20261211-vlaggen">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="dicht">
@@ -36,11 +36,13 @@
 </header>
 
 <section class="panel" aria-label="Selectie">
-  <fieldset class="grp"><legend><span class="qn"></span>Wat sturen we?</legend><div class="pk" id="fPkg"></div></fieldset>
-  <fieldset class="grp"><legend><span class="qn"></span>Welk label?</legend><div class="boxes" id="fLab"></div></fieldset>
-  <fieldset class="grp"><legend><span class="qn"></span>Van wie?</legend><div class="boxes" id="fAm"></div></fieldset>
-  <fieldset class="grp"><legend><span class="qn"></span>Taal van de kaart</legend><div class="boxes" id="fTaal"></div></fieldset>
-  <fieldset class="grp"><legend><span class="qn"></span>Land van bestemming</legend><div class="boxes" id="fLand"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Welke batch?<button type="button" class="allb" data-all="batch">deselecteer rij</button></span></legend><div class="bts" id="fBatch"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Wat sturen we?<button type="button" class="allb" data-all="pkg">deselecteer rij</button></span></legend><div class="pk" id="fPkg"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Welk label?<button type="button" class="allb" data-all="lab">deselecteer rij</button></span></legend><div class="boxes" id="fLab"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Van wie?<button type="button" class="allb" data-all="am">deselecteer rij</button></span></legend><div class="boxes" id="fAm"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Taal van de kerstmanvideo<button type="button" class="allb" data-all="taal">deselecteer rij</button></span></legend><div class="boxes" id="fTaal"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Taal van de ingevoegde kalender<button type="button" class="allb" data-all="kal">deselecteer rij</button></span></legend><div class="boxes" id="fKal"></div></fieldset>
+  <fieldset class="grp"><legend><span class="qn"></span><span class="lt">Land van bestemming<button type="button" class="allb" data-all="land">deselecteer rij</button></span></legend><div class="boxes" id="fLand"></div></fieldset>
   <p class="now" id="now"></p>
 </section>
 
@@ -65,18 +67,21 @@
 <dialog class="ed" id="dlg" aria-labelledby="dlgT"><form method="dialog" id="edf">
  <div class="eh"><h3 id="dlgT">Pas kaart aan</h3><p id="dlgS"></p></div>
  <div class="eb">
+  <div class="f addonly"><span class="l">Voor wie?</span><div class="seg2" id="eSoort"><label><input type="radio" name="soort" value="relatie" checked>Relatie (batch 2)</label><label><input type="radio" name="soort" value="collega">Collega (batch 3)</label></div><span class="tip colonly">Een kaart voor een collega gaat naar het eigen adres van Blom, met de Nederlandse kerstmanvideo en zonder kalender. Een adres is niet nodig.</span></div>
   <div class="f s3"><span class="l">Versturen?</span><div class="seg2" id="eAdv"><label><input type="radio" name="adv" value="stuur">Ja, versturen</label><label><input type="radio" name="adv" value="niet">Nee</label></div><span class="orig" data-o="adv"></span></div>
-  <div class="f s3"><span class="l">Geschenk</span><div class="seg2" id="eGift"><label><input type="radio" name="gift" value="">Geen</label><label><input type="radio" name="gift" value="taart">Taart</label><label><input type="radio" name="gift" value="wijn">Fles wijn</label></div><span class="orig" data-o="gift"></span></div>
-  <div class="f s3 addonly"><label class="l" for="e_seg">Label</label><select id="e_seg" name="seg"></select></div>
-  <div class="f s3"><label class="l" for="e_am">Salesmanager</label><select id="e_am" name="am"></select><span class="tip editonly">Alleen voor het filter Van wie?. De tekst op de kaart verandert niet.</span><span class="orig" data-o="am"></span></div>
+  <div class="nocol f s3"><span class="l">Geschenk</span><div class="seg2" id="eGift"><label><input type="radio" name="gift" value="">Geen</label><label><input type="radio" name="gift" value="taart">Taart</label><label><input type="radio" name="gift" value="wijn">Fles wijn</label></div><span class="orig" data-o="gift"></span></div>
+  <div class="nocol f s3 addonly"><label class="l" for="e_seg">Label</label><select id="e_seg" name="seg"></select></div>
+  <div class="nocol f s3"><label class="l" for="e_am">Salesmanager</label><select id="e_am" name="am"></select><span class="tip editonly">Alleen voor het filter Van wie?. De tekst op de kaart verandert niet.</span><span class="orig" data-o="am"></span></div>
   <div class="f s3"><label class="l" for="e_cp">Contactpersoon *</label><input type="text" id="e_cp" name="cp" maxlength="120"><span class="orig" data-o="cp"></span></div>
-  <div class="f s3"><label class="l" for="e_fn">Functie (optioneel)</label><input type="text" id="e_fn" name="fn" maxlength="120"><span class="orig" data-o="fn"></span></div>
-  <div class="f"><label class="l" for="e_org">Organisatie (op de envelop) *</label><input type="text" id="e_org" name="org" maxlength="160"><span class="orig" data-o="org"></span></div>
-  <div class="f"><label class="l" for="e_adr">Straat en huisnummer *</label><input type="text" id="e_adr" name="adr" maxlength="160"><span class="orig" data-o="adr"></span></div>
-  <div class="f s2"><label class="l" for="e_pc">Postcode *</label><input type="text" id="e_pc" name="pc" maxlength="20"><span class="orig" data-o="pc"></span></div>
-  <div class="f s2"><label class="l" for="e_plaats">Plaats *</label><input type="text" id="e_plaats" name="plaats" maxlength="80"><span class="orig" data-o="plaats"></span></div>
-  <div class="f s2"><label class="l" for="e_land">Land *</label><input type="text" id="e_land" name="land" maxlength="60"><span class="orig" data-o="land"></span></div>
+  <div class="nocol f s3"><label class="l" for="e_fn">Functie (optioneel)</label><input type="text" id="e_fn" name="fn" maxlength="120"><span class="orig" data-o="fn"></span></div>
+  <div class="nocol f"><label class="l" for="e_org">Organisatie (op de envelop) *</label><input type="text" id="e_org" name="org" maxlength="160"><span class="orig" data-o="org"></span></div>
+  <div class="nocol f"><label class="l" for="e_adr">Straat en huisnummer *</label><input type="text" id="e_adr" name="adr" maxlength="160"><span class="orig" data-o="adr"></span></div>
+  <div class="nocol f s2"><label class="l" for="e_pc">Postcode *</label><input type="text" id="e_pc" name="pc" maxlength="20"><span class="orig" data-o="pc"></span></div>
+  <div class="nocol f s2"><label class="l" for="e_plaats">Plaats *</label><input type="text" id="e_plaats" name="plaats" maxlength="80"><span class="orig" data-o="plaats"></span></div>
+  <div class="nocol f s2"><label class="l" for="e_land">Land *</label><input type="text" id="e_land" name="land" maxlength="60"><span class="orig" data-o="land"></span></div>
   <div class="f"><label class="l" for="e_txt">Handgeschreven tekst *</label><textarea id="e_txt" name="txt"></textarea><span class="cc" id="eCC"></span><span class="orig" data-o="txt"></span></div>
+  <div class="nocol f s3"><label class="l" for="e_vt">Taal van de kerstmanvideo</label><select id="e_vt" name="vt"><option>Nederlands</option><option>Duits</option></select><span class="tip">Staat vanzelf op Duits bij een Duitse tekst of een adres in Oostenrijk, anders op Nederlands. Kies je zelf, dan blijft jouw keuze staan.</span><span class="orig" data-o="vt"></span></div>
+  <div class="nocol f s3"><label class="l" for="e_kt">Taal van de ingevoegde kalender</label><select id="e_kt" name="kt"><option>Nederlands</option><option>Oostenrijks</option><option>Geen kalender</option></select><span class="tip">Staat vanzelf op Oostenrijks bij een Duitse tekst of een adres in Oostenrijk, anders op Nederlands. Kies je zelf, dan blijft jouw keuze staan.</span><span class="orig" data-o="kt"></span></div>
   <div class="f s3"><label class="l" for="e_naam">Jouw naam *</label><input type="text" id="e_naam" name="naam" maxlength="60" autocomplete="name" placeholder="Bijvoorbeeld Piet"></div>
   <div class="f"><label class="l" for="e_note">Toelichting (optioneel)</label><input type="text" id="e_note" name="note" maxlength="200" placeholder="Bijvoorbeeld: nieuwe contactpersoon sinds oktober"></div>
  </div>
@@ -84,7 +89,7 @@
  <div class="ef"><button type="button" class="delb" id="eDel">Verwijder deze toegevoegde kaart</button><span class="err" id="eErr"></span><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn2" id="eCancel">Annuleren</button><button type="submit" class="btn" id="eSave">Wijziging opslaan</button></span></div>
 </form></dialog>
 <script src="js/vendor/supabase-2.118.0.js"></script>
-<script src="js/config.js?v=20261203-sm2"></script>
-<script src="js/opslag.js?v=20261203-sm2"></script>
+<script src="js/config.js?v=20261211-vlaggen"></script>
+<script src="js/opslag.js?v=20261211-vlaggen"></script>
 </body>
 </html>

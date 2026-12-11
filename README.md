@@ -24,6 +24,22 @@ De rijen met aanpassingen hebben ook `bijgewerkt_op` en `bijgewerkt_door` (het e
 
 De pagina praat alleen met drie functies: `public.kerstkaarten_2026_gegevens` (de lijst), `public.kerstkaarten_2026_lees` (aanpassingen) en `public.kerstkaarten_2026_zet` (opslaan). De tabellen zelf zijn van buitenaf niet te benaderen. De pagina haalt elke 20 seconden de laatste aanpassingen op, zodat je die van collega's ziet.
 
+## Batches
+
+De kaarten gaan in drie batches de deur uit.
+
+- **Batch 1** is verstuurd. Welke kaarten dat zijn staat in de rij `batch1` van `gegevens` (een lijst met het `id` van elke kaart). De pagina vergrendelt die kaarten: geen "Pas kaart aan" en geen terugzetten. De database zelf controleert dit nog niet.
+- **Batch 2** is elke andere kaart die verstuurd wordt: een relatie die van "Geen kaart" op versturen is gezet (knop "Toevoegen aan batch 2") of een toegevoegde kaart.
+- **Batch 3** zijn kaarten voor collega's, toegevoegd met "+ Kaart toevoegen" en de keuze "Collega (batch 3)". Die hebben `batch: "3"` in `toegevoegde_kaarten`, geen adres, de Nederlandse kerstmanvideo en geen kalender.
+
+De deadline voor batch 2 en 3 (14 december 2026, 15.00 uur) staat bovenaan in `js/app.js`.
+
+## Kerstmanvideo en kalender
+
+De QR-code op de kaart verwijst naar een kerstmanvideo in het Nederlands of het Duits, en bij de kaart gaat een Nederlandse of een Oostenrijkse kalender. De pagina bepaalt dit zelf: een Duitse groet of een adres in Oostenrijk geeft de Duitse video en de Oostenrijkse kalender, al het andere (ook een Engelse groet) de Nederlandse. Per kaart is dit aan te passen in "Pas kaart aan" (video: Nederlands of Duits; kalender: Nederlands, Oostenrijks of Geen kalender); een keuze die afwijkt van de regel staat als `vt` (video) en `kt` (kalender) in `data.cur` van de aangepaste kaart. Zonder die velden geldt de regel.
+
+De rij `donatie` in `gegevens` wordt niet meer gebruikt: de donatie staat niet meer in de begroting.
+
 ## Opbouw
 
 | Pad | Inhoud |
